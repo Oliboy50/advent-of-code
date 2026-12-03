@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 pub fn exec(lines: Vec<String>) {
     println!("[day02][part1] = {}", part1(lines.clone()));
     println!("[day02][part2] = {}", part2(lines));
@@ -13,8 +15,16 @@ pub fn part1(lines: Vec<String>) -> String {
     distance.to_string()
 }
 
-pub fn part2(_lines: Vec<String>) -> String {
-    todo!()
+pub fn part2(lines: Vec<String>) -> String {
+    let mut distance: usize = 0;
+    sort_chars_for_part_2(lines[0].clone())
+        .chars()
+        .fold(START_CHARACTER, |acc, x| {
+            distance += move_to_next_position(acc, x);
+            x
+        });
+
+    distance.to_string()
 }
 
 const RED: char = 'r';
@@ -103,6 +113,26 @@ fn move_to_next_position(current: char, next: char) -> usize {
     }
 }
 
+fn sort_chars_for_part_2(chars: String) -> String {
+    let mut chars: Vec<char> = chars.chars().collect();
+    chars.sort_by(|a, b| match (*a, *b) {
+        (RED, _) => Ordering::Less,
+        (_, RED) => Ordering::Greater,
+        (VIOLET, _) => Ordering::Less,
+        (_, VIOLET) => Ordering::Greater,
+        (BLUE, _) => Ordering::Less,
+        (_, BLUE) => Ordering::Greater,
+        (GREEN, _) => Ordering::Less,
+        (_, GREEN) => Ordering::Greater,
+        (YELLOW, _) => Ordering::Less,
+        (_, YELLOW) => Ordering::Greater,
+        (ORANGE, _) => Ordering::Less,
+        (_, ORANGE) => Ordering::Greater,
+        _ => Ordering::Equal,
+    });
+    chars.into_iter().collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,5 +153,20 @@ mod tests {
     }
 
     #[test]
-    fn part2_example() {}
+    fn part2_example() {
+        let lines = vec!["rybryb"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(part2(lines), "32".to_string());
+
+        let lines = vec!["vrvbvg"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(part2(lines), "33".to_string());
+
+        let lines = vec!["groovyyoyo"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(part2(lines), "55".to_string());
+
+        let lines = vec!["roygbvroygbvroygbv"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(part2(lines), "103".to_string());
+    }
 }
